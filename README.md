@@ -1,5 +1,8 @@
 # AvioWeave Shuttle
 
+<img src="icon.svg" width="72" height="72" alt="icon" align="right">
+
+
 Name confirmed by Lewis (2026-12-29). Scoped to the AvioWeave namespace rather than a bare
 standalone brand — every short dictionary-word candidate checked for a wider standalone name
 (Loom, Spool, Sley, Vow, Behest, Thrum, Batten, Selvage) turned out to already be a real
