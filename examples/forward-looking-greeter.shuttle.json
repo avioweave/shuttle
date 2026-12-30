@@ -1,0 +1,21 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "forward-looking-greeter",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "Greets visitors and keeps a persistent greeting counter. Prefers persistent-storage v2 (TTL-bearing) when available; falls back to the v1 form (no TTL, counter persists indefinitely) on hosts stuck on v1 or missing the feature entirely. Demonstrates docs/FORWARD-COMPAT.md.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "required",
+    "persistent-storage": { "state": "optional", "minVersion": 2 }
+  },
+  "budget": {
+    "cpuMsPerTick": 2,
+    "memoryKB": 48,
+    "tickHz": 5
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "function onTouch() { const version = shuttle.features.version('persistent-storage'); let count = (shuttle.storage.get('greetCount') || 0) + 1; if (version >= 2) { shuttle.storage.set('greetCount', count, { ttlSeconds: 86400 }); } else if (version === 1) { shuttle.storage.set('greetCount', count); } sendMessage('sim://self/greeter', 'greeted', { count }); } onTouch();"
+}

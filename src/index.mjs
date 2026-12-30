@@ -1,8 +1,12 @@
 // Public entry point for @avioweave/shuttle's reference validator.
 
-export { validateScript, decideHostLoad } from "./validator.mjs";
-export { SHUTTLE_SCHEMA, FEATURE_IDS, FEATURE_STATES, LANGUAGES } from "./schema.mjs";
+export { validateScript, decideHostLoad, evaluateFeatureAvailability } from "./validator.mjs";
+export { SHUTTLE_SCHEMA, FEATURE_IDS, FEATURE_STATES, LANGUAGES, CRYPTO_FAMILIES, SECRET_SCOPES, SECRET_ACCESS_MODES, WAKE_TRIGGERS } from "./schema.mjs";
 export { simulateDilation, hostDilation, finalTickInterval, CONSTANTS } from "./dilation.mjs";
+export { validateCapabilities, negotiateCapability, negotiateCapabilities } from "./crypto.mjs";
+export { validateSecretsDeclarations, checkAccessGrants } from "./secrets.mjs";
+export { validateLowPowerConfig, applyLowPowerSignal } from "./low-power.mjs";
+export { validateSleepWakeConfig, serializeSleepState, restoreSleepState, shouldWake } from "./sleep.mjs";
 
 import { readFile } from "node:fs/promises";
 import { validateScript } from "./validator.mjs";

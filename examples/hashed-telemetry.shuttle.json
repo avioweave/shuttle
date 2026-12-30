@@ -1,0 +1,31 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "hashed-telemetry",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "Hashes an outbound telemetry payload before sending it over HTTP. Prefers sha3-256 (a future algorithm) and falls back to sha-256 when the host doesn't implement it, per a negotiated preference list. Never falls back to a deprecated algorithm such as md5. Demonstrates docs/CRYPTO.md.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "optional",
+    "http-request": "optional"
+  },
+  "capabilities": [
+    {
+      "family": "hash",
+      "state": "optional",
+      "preferences": [
+        { "alg": "sha3-256", "since": 4 },
+        { "alg": "sha-256", "since": 1 }
+      ]
+    }
+  ],
+  "budget": {
+    "cpuMsPerTick": 2,
+    "memoryKB": 32,
+    "tickHz": 1
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "async function sendTelemetry() { const grant = shuttle.capabilities.negotiate('hash'); if (!grant) { return; } const digest = shuttle.crypto.hash(grant.alg, JSON.stringify({ tick: Date.now() })); if (shuttle.features.has('http-request')) { await shuttle.http.request({ method: 'POST', url: 'https://api.example.com/telemetry', body: { digest, alg: grant.alg } }); } } onTick(sendTelemetry);"
+}

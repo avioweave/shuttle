@@ -1,0 +1,21 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "mailbox-poller",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "Polls for new object-messaging mail every tick. Opts into the cooperative low-power signal: widens its own poll interval 8x on top of whatever time-dilation already forced, while the host is signalling overload. Demonstrates docs/LOW-POWER-MODE.md.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "required"
+  },
+  "lowPower": { "optIn": true, "pollMultiplier": 8 },
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 24,
+    "tickHz": 10
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "function pollMail() { const mail = shuttle.messaging.poll(); if (mail) { handleMail(mail); } } onTick(pollMail);"
+}
