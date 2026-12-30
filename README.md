@@ -1,9 +1,11 @@
 # AvioWeave Shuttle
 
-> **Working codename — not yet confirmed by Lewis.** See the `project-naming` convention:
-> this name passed a quick collision check but hasn't been signed off.
+Name confirmed by Lewis (2026-12-29). Scoped to the AvioWeave namespace rather than a bare
+standalone brand — every short dictionary-word candidate checked for a wider standalone name
+(Loom, Spool, Sley, Vow, Behest, Thrum, Batten, Selvage) turned out to already be a real
+programming language or AI-agent tool as of late 2026, so "AvioWeave Shuttle" it is.
 
-AvioWeave Shuttle (working name): an object scripting language for sim/asset scripters — a declared-intent format, not directly-executed code.
+AvioWeave Shuttle: an object scripting language for sim/asset scripters — a declared-intent format, not directly-executed code.
 
 Part of the [AvioWeave](https://github.com/avioweave) family. Tracked issues:
 [avioweave/avioweave#9-#13](https://github.com/avioweave/avioweave/issues?q=is%3Aissue+%5BShuttle%5D).
