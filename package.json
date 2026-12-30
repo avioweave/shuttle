@@ -1,0 +1,44 @@
+{
+  "name": "@avioweave/shuttle",
+  "version": "0.1.0",
+  "description": "AvioWeave Shuttle: an object scripting language for sim/asset scripters -- a declared-intent script package format (features/budgets/metadata manifest + script body), a time-dilation model for budget overruns, a four-channel messaging protocol sketch, and a reference validator. Part of the AvioWeave family.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "docs/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "shuttle-validate": "bin/validate-examples.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate:examples": "node bin/validate-examples.mjs"
+  },
+  "keywords": [
+    "avioweave",
+    "shuttle",
+    "scripting-language",
+    "lsl",
+    "second-life",
+    "sim",
+    "declared-intent",
+    "validator",
+    "time-dilation"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avioweave/shuttle.git"
+  },
+  "private": true
+}

@@ -1,0 +1,21 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "cross-sim-beacon",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "A beacon that announces this object's presence to a registry object in a different sim, and also offers client-to-client chatter with any nearby loaded beacons for client-only deployments.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-cross-sim": "required",
+    "client-to-client-messaging": "optional"
+  },
+  "budget": {
+    "cpuMsPerTick": 2,
+    "memoryKB": 64,
+    "tickHz": 1
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "onTick(() => { shuttle.messaging.crossSim.send({ to: 'sim://registry-sim/beacon-directory', type: 'beacon_announce', payload: { simId: shuttle.self.simId, objectId: shuttle.self.objectId } }); if (shuttle.features.has('client-to-client-messaging')) { shuttle.messaging.clientClient.broadcast({ type: 'beacon_ping', payload: {} }); } });"
+}

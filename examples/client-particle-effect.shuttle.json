@@ -1,0 +1,18 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "client-particle-effect",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "A purely client-side particle burst effect with no server dependency at all. Runs under the default client-side-only host posture with no features granted.",
+    "targetEngineLevel": 1
+  },
+  "features": {},
+  "budget": {
+    "cpuMsPerTick": 4,
+    "memoryKB": 256,
+    "tickHz": 30
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "on('touch_start', () => { spawnParticles({ count: 40, lifetimeMs: 800, color: '#ffcc33', velocity: [0, 1.2, 0] }); });"
+}
