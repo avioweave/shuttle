@@ -1,10 +1,11 @@
 # Shuttle language choice
 
-> **Status: recommendation, awaiting Lewis's sign-off.** This is the most consequential
-> decision in the project and is deliberately not treated as final. Everything else in
-> this repo (format, time-dilation model, messaging, reference validator) is written to
-> be compatible with this recommendation but does not hard-depend on it being right —
-> the manifest/budget/feature-flag layers are language-agnostic by design.
+> **Status: confirmed by Lewis (2026-12-30).** A constrained, ECMAScript-based subset is
+> the language Shuttle scripts are written in — see "A licensing note: ECMAScript vs.
+> the JavaScript trademark" below for a correction on a common misconception about who
+> owns what here. Everything else in this repo (format, time-dilation model, messaging,
+> reference validator) was already written to be compatible with this choice, and now
+> depends on it rather than merely anticipating it.
 
 ## Recommendation
 
@@ -123,6 +124,37 @@ write.
    *future* native/server-side Shuttle host implements its sandbox (Rust+QuickJS is the
    concrete reference point found in research), but neither is what scripters write.
 
+## A licensing note: ECMAScript vs. the JavaScript trademark
+
+Lewis raised "I think Oracle owns it" about JavaScript during review. This is a common
+mix-up worth correcting precisely rather than glossing over, because the two halves of
+it have genuinely different answers:
+
+- **The JavaScript LANGUAGE is an open standard with no single owner.** It is specified
+  by Ecma International as **ECMAScript**, maintained by the open TC39 committee (any
+  interested party, including browser vendors and independent contributors, can propose
+  and ratify changes). Anyone can implement the spec: V8 (Google), SpiderMonkey
+  (Mozilla), and JavaScriptCore (Apple) are all open-source implementations under
+  permissive licenses. There is **no copyright or licensing claim on the language
+  itself** that would affect Shuttle basing a scripting subset on it. Genuinely no
+  licensing risk here.
+- **Oracle does hold one real thing: a US registered trademark on the NAME
+  "JavaScript"** (inherited via Oracle's acquisition of Sun Microsystems, which
+  originally partnered with Netscape on the name). That is a trademark on a brand word,
+  not a copyright on the language, the spec, or any implementation of it — a genuinely
+  different kind of right with a much narrower effect. It is a real, well-known
+  historical oddity, and Node.js and countless other open-source JS projects have
+  navigated it for decades simply by not using "JavaScript" as their own product/project
+  brand name.
+
+**Net effect for Shuttle:** describe the dialect as **"an ECMAScript-based/compatible
+subset"** in product-facing language, not as "Shuttle's own JavaScript" or similar
+brand-name usage. This is a real but minor trademark consideration — not a licensing
+blocker (there isn't one), and not something to wave away as "all clear" either, since
+the trademark is genuinely Oracle's to enforce if a product branded itself with the word
+"JavaScript." Staying in the lane every other open-source JS runtime already walks
+(describe it accurately, don't brand with the trademarked word) fully resolves it.
+
 ## What this doesn't decide yet (flagged for Lewis, not assumed)
 
 - The exact restricted-JS grammar (which subset of ES2020+ is in: likely no `eval`, no
@@ -136,7 +168,9 @@ write.
   a browser `Worker`/iframe sandbox is the obvious default for the client-side-only
   posture and doesn't need Rust at all).
 
-**This whole document is a recommendation.** The reference validator in `src/` is
-written to be useful regardless of how this is finally decided (it validates the
-manifest shape and feature/budget declarations, which don't change under any of the
-options above) — only the eventual script *interpreter* depends on this call.
+**This language choice is now confirmed, not a standing recommendation.** The reference
+validator in `src/` was already written to be useful regardless of how this landed (it
+validates the manifest shape and feature/budget declarations, which don't change under
+any of the options above) — the eventual script *interpreter* is the piece that actually
+depends on this call, and can now proceed against a constrained ECMAScript-based subset
+without further hedging.

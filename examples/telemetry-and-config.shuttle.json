@@ -1,0 +1,24 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "telemetry-and-config",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "Writes a telemetry value to a host-held write-only variable (the script can set it but never read the existing stored value back) and reads a client-held read-only display locale. Demonstrates docs/SECRETS-AND-VARS.md.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "optional"
+  },
+  "secrets": [
+    { "name": "telemetry-counter", "scope": "host", "mode": "write-only" },
+    { "name": "display-locale", "scope": "client", "mode": "read-only" }
+  ],
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 16,
+    "tickHz": 2
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "function onTick() { shuttle.secrets.set('telemetry-counter', 1); const locale = shuttle.secrets.get('display-locale'); setText(locale === 'fr' ? 'Bonjour' : 'Hello'); } onTick();"
+}

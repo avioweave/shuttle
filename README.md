@@ -26,43 +26,65 @@ self-hosted sims; a host opts in to server-side processing and can restrict it f
 
 | doc | covers |
 |---|---|
-| [`docs/LANGUAGE-CHOICE.md`](docs/LANGUAGE-CHOICE.md) | **Recommendation, awaiting Lewis's sign-off** — a constrained JS subset over plain full JS, a from-scratch declarative format, Blood, and Rust. Not yet final. |
+| [`docs/LANGUAGE-CHOICE.md`](docs/LANGUAGE-CHOICE.md) | **Confirmed by Lewis.** A constrained, ECMAScript-based subset over plain full JS, a from-scratch declarative format, Blood, and Rust — plus a precise note on the real (and minor) JavaScript-trademark vs. ECMAScript-standard distinction. |
 | [`docs/FORMAT.md`](docs/FORMAT.md) | The actual script package format: metadata, a features block (required/optional per feature id), CPU/memory budget, and a JSON Schema. |
 | [`docs/TIME-DILATION.md`](docs/TIME-DILATION.md) | The concrete formula mapping budget overrun → tick-rate throttle (EWMA pressure, quadratic per-script backoff, host-wide aggregate pressure), not just the vision sentence restated. |
 | [`docs/MESSAGING.md`](docs/MESSAGING.md) | The four messaging channels (same-sim, cross-sim, HTTP, client-to-client) as a protocol sketch: envelope shape, addressing, and availability by host posture. |
+| [`docs/FORWARD-COMPAT.md`](docs/FORWARD-COMPAT.md) | Graceful feature evolution: a script can depend on an optional feature at a declared minimum version and keep working, degraded, on hosts that haven't shipped it yet — zero recompile step, since scripts are data. |
+| [`docs/CRYPTO.md`](docs/CRYPTO.md) | Built-in hashing/KDF/symmetric/asymmetric primitives as host-provided capabilities (never scripter-reimplemented, unlike LSL's hand-ported XTEA), with a versioned algorithm-preference negotiation that never silently falls back to a deprecated algorithm. |
+| [`docs/SECRETS-AND-VARS.md`](docs/SECRETS-AND-VARS.md) | Scoped (client / script-instance / host) x access-mode (read-only / read-write / write-only) secrets and variables, declared like feature flags, with write-only covering "set but never read back." |
+| [`docs/LOW-POWER-MODE.md`](docs/LOW-POWER-MODE.md) | A scripter-opted-in cooperative low-power signal layered on top of time-dilation — a script may widen its own poll interval further when the host signals overload, strictly additive, never a replacement for mandatory time-dilation. |
+| [`docs/SLEEP-WAKE.md`](docs/SLEEP-WAKE.md) | Voluntary sleep with full state serialization (variables, in-flight timers, pending secret reads) and resume-exactly-where-it-left-off wake triggers (message, scheduled time, or manual/host-triggered). |
 
-The language choice is explicitly **a recommendation, not a final decision** — everything
-else above (format, budgets, messaging) is written to hold regardless of how that call lands,
+The language choice is now **confirmed**, not a pending recommendation — everything else
+above (format, budgets, messaging, and the five newer specs) is written to hold regardless,
 since the manifest layer is pure data independent of what the script body turns out to be.
 
 ## Reference validator (working proof of concept)
 
-`src/` is a minimal, dependency-free JS validator for the format in `docs/FORMAT.md`:
+`src/` is a minimal, dependency-free JS validator for the format in `docs/FORMAT.md` and its
+five extensions below. **All five newer capabilities are specified and prototyped in the
+validator here, not yet a running host/client implementation** — there is no live tick loop,
+sandboxed interpreter, or transport yet; what's real and tested is the manifest/capability
+validation and the negotiation/decision logic a future host and interpreter would call into.
 
-- `src/schema.mjs` — the JSON Schema (as data) and the fixed feature-id registry.
+- `src/schema.mjs` — the JSON Schema (as data) and the fixed feature-id/crypto-family/
+  secret-scope/secret-mode/wake-trigger registries.
 - `src/validator.mjs` — `validateScript(doc)` checks a parsed script package against the
-  schema and reports which features it declares required vs. optional;
+  schema (including the five extensions below) and reports which features it declares
+  required vs. optional (plus a `featureRequirements` map with per-feature minVersion);
   `decideHostLoad(validation, allowedFeatures)` simulates a host's load decision
-  (full / degraded / rejected) given its own feature policy.
+  (full / degraded / rejected) given its own feature policy;
+  `evaluateFeatureAvailability(featureRequirements, hostFeatureVersions)` is the versioned,
+  forward-compatible counterpart (docs/FORWARD-COMPAT.md).
 - `src/dilation.mjs` — `simulateDilation(budget, samples)` runs the EWMA-pressure
   time-dilation formula from `docs/TIME-DILATION.md` over a list of hypothetical
   per-tick CPU/memory samples; `hostDilation()` and `finalTickInterval()` cover the
   host-wide aggregate case.
+- `src/crypto.mjs` — `validateCapabilities()`, `negotiateCapability()`,
+  `negotiateCapabilities()` (docs/CRYPTO.md): algorithm-preference negotiation against a
+  host's algorithm table, never silently downgrading to a deprecated algorithm.
+- `src/secrets.mjs` — `validateSecretsDeclarations()`, `checkAccessGrants()`
+  (docs/SECRETS-AND-VARS.md): scope x mode grant/deny/downgrade decisions.
+- `src/low-power.mjs` — `validateLowPowerConfig()`, `applyLowPowerSignal()`
+  (docs/LOW-POWER-MODE.md): the cooperative voluntary throttle layered on time-dilation.
+- `src/sleep.mjs` — `validateSleepWakeConfig()`, `serializeSleepState()`,
+  `restoreSleepState()`, `shouldWake()` (docs/SLEEP-WAKE.md): full-state sleep snapshots
+  and wake-trigger evaluation.
 - `src/index.mjs` — `loadAndValidate(path)` reads and validates a `.shuttle.json` file
-  from disk.
+  from disk; re-exports every function above.
 
-Four realistic example scripts live in [`examples/`](examples/README.md): a door that
-opens on touch with required same-sim messaging, a sign with optional HTTP weather
-(degrades to static text when disallowed), a client-side-only particle effect with zero
-declared features, and a cross-sim beacon that's only loadable under a host-opted-in
-server-side posture. Six deliberately malformed fixtures live in
-`test/fixtures/invalid/` (bad feature state, unknown feature id, negative budget,
-missing metadata, empty script body, invalid JSON).
+Nine realistic example scripts live in [`examples/`](examples/README.md): the original four
+(a door, a weather sign, a client-side particle effect, a cross-sim beacon) plus five new ones,
+one per newer spec — a forward-looking greeter, hashed telemetry, a write-only/read-only
+secrets example, a low-power mailbox poller, and a sleeping/waking sign. Six deliberately
+malformed fixtures live in `test/fixtures/invalid/` (bad feature state, unknown feature id,
+negative budget, missing metadata, empty script body, invalid JSON).
 
 ### Run it
 
 ```sh
-npm test                  # node --test over test/validator.test.mjs (15 tests)
+npm test                  # node --test over test/*.test.mjs (49 tests)
 npm run validate:examples # validates every examples/*.shuttle.json from the CLI
 ```
 
@@ -75,7 +97,11 @@ other script, including the invalid fixtures.
 
 First concrete design pass, not a finished engine. There is no live tick loop, no real
 sandboxed script interpreter, and no transport implementation for the four messaging
-channels yet — those are the next steps once the language choice in
-`docs/LANGUAGE-CHOICE.md` gets Lewis's sign-off. What exists today: a validated script
-package format, a formula-backed time-dilation model, a messaging protocol sketch, and
-a working reference validator with tests, all real and runnable, not vision prose.
+channels yet. The language choice (`docs/LANGUAGE-CHOICE.md`) is now confirmed by Lewis,
+and five further capabilities (forward-compatible optional features, built-in versioned
+crypto, scoped secrets/variables access control, cooperative low-power mode, and
+sleep/wake with state persistence) are **specified and prototyped in the validator, not
+yet a running host/client implementation**. What exists today: a validated script package
+format covering all of the above, a formula-backed time-dilation model, a messaging
+protocol sketch, and a working reference validator with 49 passing tests, all real and
+runnable, not vision prose.

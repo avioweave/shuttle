@@ -1,0 +1,21 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "idle-sign-sleeper",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "A sign that sleeps after 60 seconds of no touches, serializing its full state, and wakes on either a scheduled daily refresh time or an incoming touch message. Demonstrates docs/SLEEP-WAKE.md.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "optional"
+  },
+  "sleepWake": { "optIn": true, "idleTimeoutMs": 60000 },
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 32,
+    "tickHz": 1
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "let lastTouch = Date.now(); function onTouch() { lastTouch = Date.now(); setText('Touched!'); } function onTick() { if (Date.now() - lastTouch > 60000) { shuttle.sleep({ wake: { trigger: 'scheduled-time', wakeAtMs: Date.now() + 86400000 } }); } } onTick();"
+}
