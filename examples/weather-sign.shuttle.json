@@ -1,0 +1,22 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "weather-sign",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "A sign that shows the local sim's static text by default, and optionally fetches and displays live weather over HTTP if the host allows it. Degrades gracefully to the static text when http-request is disallowed.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "optional",
+    "http-request": "optional",
+    "persistent-storage": "optional"
+  },
+  "budget": {
+    "cpuMsPerTick": 3,
+    "memoryKB": 96,
+    "tickHz": 0.2
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "async function refresh() { if (!shuttle.features.has('http-request')) { setText('Weather unavailable on this host.'); return; } const result = await shuttle.http.request({ method: 'GET', url: 'https://api.example.com/weather?zip=12345' }); if (!result.ok) { setText('Weather unavailable right now.'); return; } setText(`Now: ${result.body.tempF}F`); if (shuttle.features.has('persistent-storage')) { shuttle.storage.set('lastWeather', result.body); } } onTick(refresh);"
+}

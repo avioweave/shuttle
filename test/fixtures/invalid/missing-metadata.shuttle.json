@@ -1,0 +1,13 @@
+{
+  "shuttleVersion": "0.1",
+  "features": {
+    "object-messaging-same-sim": "required"
+  },
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 32,
+    "tickHz": 10
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "on('touch_start', () => {});"
+}

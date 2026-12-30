@@ -1,0 +1,17 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "empty-script-body",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "targetEngineLevel": 1
+  },
+  "features": {},
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 32,
+    "tickHz": 10
+  },
+  "language": "shuttle-js-subset@1",
+  "script": ""
+}
