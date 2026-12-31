@@ -21,7 +21,11 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "validate:examples": "node bin/validate-examples.mjs"
+    "validate:examples": "node bin/validate-examples.mjs",
+    "test:demo": "node docs-test/serve-and-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   },
   "keywords": [
     "avioweave",

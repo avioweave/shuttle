@@ -14,6 +14,14 @@ not directly-executed code.
 Part of the [AvioWeave](https://github.com/avioweave) family. Tracked issues:
 [avioweave/avioweave#9-#13](https://github.com/avioweave/avioweave/issues?q=is%3Aissue+%5BShuttle%5D).
 
+**[Live demo: validate a script and simulate a host's load decision](https://avioweave.github.io/shuttle/)**
+— pick one of the 9 real `examples/*.shuttle.json` scripts (or one of the 6 deliberately
+malformed `test/fixtures/invalid/` ones, or paste your own), run the real
+`validateScript()` against it, and toggle a hypothetical host's feature policy to see
+the real `decideHostLoad()` result (full / degraded / rejected). This demonstrates the
+**manifest/negotiation layer only** — there is still no live tick loop, sandboxed script
+interpreter, or transport implementation, same as the rest of this README.
+
 ## Vision
 What LSL was to Second Life objects, redesigned so hosts and clients are free to parse,
 compile, or run a script however they choose — a script is a packaged declaration of intent,
@@ -89,6 +97,7 @@ negative budget, missing metadata, empty script body, invalid JSON).
 ```sh
 npm test                  # node --test over test/*.test.mjs (49 tests)
 npm run validate:examples # validates every examples/*.shuttle.json from the CLI
+npm run test:demo         # headless browser test of docs/index.html (real validateScript/decideHostLoad)
 ```
 
 `validate:examples` prints each script's declared required/optional features and
@@ -107,4 +116,6 @@ sleep/wake with state persistence) are **specified and prototyped in the validat
 yet a running host/client implementation**. What exists today: a validated script package
 format covering all of the above, a formula-backed time-dilation model, a messaging
 protocol sketch, and a working reference validator with 49 passing tests, all real and
-runnable, not vision prose.
+runnable, not vision prose. The [live demo](https://avioweave.github.io/shuttle/) runs
+that same real validator in the browser — again, manifest/negotiation only, not a running
+engine.

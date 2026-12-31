@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AvioWeave Shuttle — manifest &amp; host-policy demo</title>
+<meta name="description" content="Validate a Shuttle script package and simulate a host's load decision (full / degraded / rejected) using the real reference validator." />
+<meta property="og:title" content="AvioWeave Shuttle — manifest & host-policy demo" />
+<meta property="og:description" content="Pick one of 9 real example scripts, validate it with the real validateScript(), and simulate a host's feature policy with the real decideHostLoad()." />
+<meta property="og:image" content="../social-preview.png" />
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #060a12;
+    color: #e8f1ff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; max-width: 760px; margin-bottom: 14px; }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; color: #9fb3cc; font-size: 0.92rem; line-height: 1.4; }
+  .notice {
+    max-width: 760px;
+    background: #10233a;
+    border: 1px solid #1f4068;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: #bcd4ef;
+    margin-bottom: 18px;
+  }
+  .layout {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: #0b1420;
+    border: 1px solid #1c2c42;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  select, textarea, button {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.88rem;
+    border-radius: 8px;
+    border: 1px solid #243752;
+    background: #121f32;
+    color: #e8f1ff;
+    padding: 8px 10px;
+  }
+  textarea {
+    height: 220px;
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.78rem;
+    resize: vertical;
+    margin-top: 8px;
+  }
+  button {
+    margin-top: 10px;
+    cursor: pointer;
+    background: #1b3a63;
+    border-color: #2c5c98;
+    font-weight: 600;
+  }
+  button:hover { background: #234a7c; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+  .badge-ok { background: #15402a; color: #7fe3a8; }
+  .badge-warn { background: #40371a; color: #f0c767; }
+  .badge-bad { background: #401a1a; color: #f08787; }
+  .result-row { margin-bottom: 10px; }
+  ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+  li { margin-bottom: 4px; }
+  li.muted { color: #6f87a4; }
+  #error-list li { color: #f0a0a0; }
+  .feature-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+  .feature-check input { width: auto; }
+  .sub-label { color: #9fb3cc; font-size: 0.78rem; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  footer { margin-top: 24px; color: #5f7a9b; font-size: 0.78rem; text-align: center; max-width: 760px; }
+  footer a { color: #7fb0e8; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>AvioWeave Shuttle — manifest &amp; host-policy demo</h1>
+    <p>Pick a real example script (or paste your own), validate it with the real
+      <code>validateScript()</code>, and simulate a host's feature policy against
+      the real <code>decideHostLoad()</code> — both run client-side from the
+      actual validator code, vendored flat into <code>docs/vendor/</code>.</p>
+  </header>
+
+  <div class="notice">
+    <strong>What this demonstrates:</strong> the Shuttle <em>manifest and
+    negotiation layer only</em> — script-package validation and a host's
+    full/degraded/rejected load decision. There is still no live tick loop,
+    sandboxed script interpreter, or transport implementation. See the
+    <a href="../README.md">README</a> and <code>docs/*.md</code> for the full
+    design.
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>1. Pick a script</h2>
+      <select id="script-select"></select>
+      <textarea id="script-json" spellcheck="false" readonly></textarea>
+      <button id="validate-btn">Validate</button>
+
+      <div class="sub-label">Validation result</div>
+      <div class="result-row">
+        <span id="result-badge" class="badge"></span>
+      </div>
+      <ul id="error-list"></ul>
+
+      <div class="sub-label">Required features</div>
+      <ul id="required-list"></ul>
+      <div class="sub-label">Optional features</div>
+      <ul id="optional-list"></ul>
+    </div>
+
+    <div class="panel">
+      <h2>2. Host feature policy</h2>
+      <p style="color:#9fb3cc;font-size:0.82rem;margin:0 0 8px;">
+        Toggle which features this hypothetical host allows at all, then see
+        the real <code>decideHostLoad()</code> result for the script selected
+        on the left.
+      </p>
+      <div id="feature-checks"></div>
+
+      <div class="sub-label">Host load decision</div>
+      <div class="result-row">
+        <span id="load-decision" class="badge"></span>
+      </div>
+      <ul id="load-detail"></ul>
+    </div>
+  </div>
+
+  <footer>
+    Part of the <a href="https://github.com/avioweave">AvioWeave</a> family.
+    Source: <a href="https://github.com/avioweave/shuttle">github.com/avioweave/shuttle</a>.
+  </footer>
+
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

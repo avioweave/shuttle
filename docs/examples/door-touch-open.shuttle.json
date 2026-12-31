@@ -1,0 +1,20 @@
+{
+  "shuttleVersion": "0.1",
+  "metadata": {
+    "name": "door-touch-open",
+    "version": "1.0.0",
+    "author": "Lewis Moten",
+    "description": "A door that opens when touched by sending a same-sim message to its hinge controller, and auto-closes after a delay.",
+    "targetEngineLevel": 1
+  },
+  "features": {
+    "object-messaging-same-sim": "required"
+  },
+  "budget": {
+    "cpuMsPerTick": 1,
+    "memoryKB": 32,
+    "tickHz": 10
+  },
+  "language": "shuttle-js-subset@1",
+  "script": "on('touch_start', (event) => { shuttle.messaging.sameSim.send({ to: event.object.parent, type: 'door_open_request', payload: { toucher: event.avatarId } }); scheduleOnce(4000, () => { shuttle.messaging.sameSim.send({ to: event.object.parent, type: 'door_close_request', payload: {} }); }); });"
+}
